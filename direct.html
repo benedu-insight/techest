@@ -167,12 +167,12 @@
   @keyframes flow{ to{ stroke-dashoffset:-28; } }
   .chill .fan{ animation:spin .9s linear infinite; transform-box:fill-box; transform-origin:center; }
   @keyframes spin{ to{ transform:rotate(360deg); } }
-  .chill .trend-wipe{ animation:wipe 5s cubic-bezier(.4,0,.2,1) infinite; }
-  @keyframes wipe{ 0%{ width:0; } 70%,92%{ width:88px; } 100%{ width:88px; opacity:0; } }
+  .chill .trend{ stroke-dasharray:100; stroke-dashoffset:100; animation:draw 5s cubic-bezier(.4,0,.2,1) infinite; }
+  @keyframes draw{ 0%{ stroke-dashoffset:100; opacity:1; } 70%,92%{ stroke-dashoffset:0; opacity:1; } 100%{ stroke-dashoffset:0; opacity:0; } }
   .chill .cool{ animation:cool 2.4s ease-in-out infinite; }
   @keyframes cool{ 0%,100%{ stroke-opacity:.15; } 50%{ stroke-opacity:.9; } }
-  .chill .lcd{ animation:lcd 2.4s steps(2) infinite; }
-  @keyframes lcd{ 50%{ width:14px; } }
+  .chill .lcd{ transform-box:fill-box; transform-origin:left center; animation:lcd 2.4s steps(2) infinite; }
+  @keyframes lcd{ 50%{ transform:scaleX(.78); } }
   @media (max-width:360px){ .head-main{ grid-template-columns:minmax(0,1fr) 138px; } .chill{ width:138px; } }
 
   .perf{ position:relative; height:22px; }
@@ -268,6 +268,12 @@
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ animation:none !important; transition:none !important; }
     .reveal{ opacity:1; transform:none; }
+    /* the small chiller loop on the pass keeps running: Android battery saver also sets this flag */
+    .chill .fan{ animation:spin .9s linear infinite !important; }
+    .chill .cold, .chill .warm{ animation:flow 1.1s linear infinite !important; }
+    .chill .trend{ animation:draw 5s cubic-bezier(.4,0,.2,1) infinite !important; }
+    .chill .cool{ animation:cool 2.4s ease-in-out infinite !important; }
+    .chill .lcd{ animation:lcd 2.4s steps(2) infinite !important; }
   }
 </style>
 </head>
@@ -299,13 +305,12 @@
             <div><h2><small>SEMICON KOREA</small>2027</h2><p class="cap">PRECISION CHILLER<br>&amp; VACUUM</p></div>
             <!-- chiller loop: cold coolant out (blue), heat back (pink), wafer held flat at the set temperature -->
             <svg class="chill" viewBox="0 0 170 112" aria-hidden="true">
-              <defs><clipPath id="trendClip"><rect class="trend-wipe" x="0" y="0" width="0" height="40"/></clipPath></defs>
-              <!-- temperature trend: wobbles, then settles on the set line -->
+                            <!-- temperature trend: wobbles, then settles on the set line -->
               <g transform="translate(78 4)">
                 <rect x="0" y="0" width="88" height="34" rx="6" fill="rgba(255,255,255,.55)"/>
                 <line x1="6" y1="17" x2="82" y2="17" stroke="#0E2A5C" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 3"/>
                 <text x="80" y="11" text-anchor="end" font-family="Google Sans, sans-serif" font-size="7" font-weight="700" fill="#0E2A5C" fill-opacity=".6">SET</text>
-                <path clip-path="url(#trendClip)" d="M6,6 C10,6 11,28 15,28 S20,9 24,9 S29,24 33,24 S38,13 42,13 S46,20 50,20 S54,16 58,16.5 S64,17 70,17 H82" fill="none" stroke="#E2489A" stroke-width="2" stroke-linecap="round"/>
+                <path class="trend" pathLength="100" d="M6,6 C10,6 11,28 15,28 S20,9 24,9 S29,24 33,24 S38,13 42,13 S46,20 50,20 S54,16 58,16.5 S64,17 70,17 H82" fill="none" stroke="#E2489A" stroke-width="2" stroke-linecap="round"/>
               </g>
               <!-- chiller unit -->
               <g transform="translate(4 40)">
@@ -471,7 +476,8 @@
   //      pausing long enough to read each one. STOP (or swiping) hands control back. ----
   (function(){
     var bar = $('#autoBar'), bAuto = $('#autoBtn'), bStop = $('#stopBtn'), fill = $('#autoFill');
-    var mode = (q.get('mode') === 'stop' || reduce) ? 'stop' : 'auto', ended = false, timer = 0, raf = 0, gliding = false;
+    // auto even with reduced motion: Android battery saver sets that flag too
+    var mode = q.get('mode') === 'stop' ? 'stop' : 'auto', ended = false, timer = 0, raf = 0, gliding = false;
     var TOP = 76, DW = 1500;          // pause at each stop (ms)
                                         // keep clear of the KO/EN switch
     var MARKS = [['.msg', DW], ['.sec:nth-of-type(1)', DW], ['.sec:nth-of-type(2)', DW], ['.sec:nth-of-type(3)', DW], ['footer', DW]];

@@ -472,17 +472,18 @@
   (function(){
     var bar = $('#autoBar'), bAuto = $('#autoBtn'), bStop = $('#stopBtn'), fill = $('#autoFill');
     var mode = (q.get('mode') === 'stop' || reduce) ? 'stop' : 'auto', ended = false, timer = 0, raf = 0, gliding = false;
-    var TOP = 76;                                     // keep clear of the KO/EN switch
-    var MARKS = [['.msg', 4000], ['.sec:nth-of-type(1)', 4000], ['.sec:nth-of-type(2)', 4500], ['.sec:nth-of-type(3)', 4000], ['footer', 0]];
+    var TOP = 76, DW = 1500;          // pause at each stop (ms)
+                                        // keep clear of the KO/EN switch
+    var MARKS = [['.msg', DW], ['.sec:nth-of-type(1)', DW], ['.sec:nth-of-type(2)', DW], ['.sec:nth-of-type(3)', DW], ['footer', DW]];
     function stops(){
       var vh = window.innerHeight, max = document.documentElement.scrollHeight - vh, out = [], prev = 0;
       MARKS.forEach(function(m){
         var el = document.querySelector(m[0]); if (!el) return;
         var y = Math.min(max, Math.round(el.getBoundingClientRect().top + window.scrollY - TOP));
-        while (y - prev > vh * .85) { prev += Math.round(vh * .6); out.push({ y:prev, d:2800 }); }   // tall gaps: go in steps
+        while (y - prev > vh * .85) { prev += Math.round(vh * .6); out.push({ y:prev, d:DW }); }   // tall gaps: go in steps
         if (y > prev + 30) { out.push({ y:y, d:m[1] }); prev = y; }
       });
-      if (max > prev + 30) out.push({ y:max, d:0 });
+      if (max > prev + 30) out.push({ y:max, d:DW });
       return out;
     }
     function nextStop(){ var y = window.scrollY, l = stops(); for (var i = 0; i < l.length; i++) if (l[i].y > y + 30) return l[i]; return null; }
@@ -503,7 +504,7 @@
       clearTimeout(timer); countdown(ms);
       timer = setTimeout(function(){
         var s = nextStop();
-        if (!s) { ended = true; bar.classList.add('ended'); countdown(0); return; }
+        if (!s) { countdown(0); glide(0, function(){ if (mode === 'auto') wait(DW); }); return; }   // bottom reached: back to the top, loop
         countdown(0); glide(s.y, function(){ if (mode === 'auto') wait(s.d); });
       }, ms);
     }
@@ -513,7 +514,7 @@
       bAuto.setAttribute('aria-pressed', m === 'auto' ? 'true' : 'false'); bStop.setAttribute('aria-pressed', m === 'stop' ? 'true' : 'false');
       halt();
       if (m === 'stop') { if (why) toast(lang === 'en' ? 'Stopped. Tap Auto to continue' : '멈췄습니다. 자동 보기로 이어서 보세요'); return; }
-      if (ended || !nextStop()) { ended = false; bar.classList.remove('ended'); glide(0, function(){ if (mode === 'auto') wait(3000); }); }
+      if (ended || !nextStop()) { ended = false; bar.classList.remove('ended'); glide(0, function(){ if (mode === 'auto') wait(DW); }); }
       else wait(800);
     }
     bAuto.addEventListener('click', function(){ if (mode !== 'auto' || ended) setMode('auto'); });
@@ -530,7 +531,7 @@
     });
     body.classList.add('opened'); watch();
     setMode(mode);
-    if (mode === 'auto') wait(3500);                  // first pause: the greeting and the pass
+    if (mode === 'auto') wait(DW);                  // first pause: the greeting and the pass
   })();
 
   $('#againBtn').addEventListener('click', function(){

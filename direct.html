@@ -479,7 +479,7 @@
     var bar = $('#autoBar'), bAuto = $('#autoBtn'), bStop = $('#stopBtn'), fill = $('#autoFill');
     // auto even with reduced motion: Android battery saver sets that flag too
     var mode = q.get('mode') === 'stop' ? 'stop' : 'auto', ended = false, timer = 0, raf = 0, gliding = false;
-    var TOP = 76, DW = 1500;          // pause at each stop (ms)
+    var TOP = 76, DW = 1500, FIRST = 2500;   // FIRST: pause on the opening screen          // pause at each stop (ms)
                                         // keep clear of the KO/EN switch
     var MARKS = [['.msg', DW], ['.sec:nth-of-type(1)', DW], ['.sec:nth-of-type(2)', DW], ['.sec:nth-of-type(3)', DW], ['footer', DW]];
     function stops(){
@@ -511,7 +511,7 @@
       clearTimeout(timer); countdown(ms);
       timer = setTimeout(function(){
         var s = nextStop();
-        if (!s) { countdown(0); glide(0, function(){ if (mode === 'auto') wait(DW); }); return; }   // bottom reached: back to the top, loop
+        if (!s) { countdown(0); glide(0, function(){ if (mode === 'auto') wait(FIRST); }); return; }   // bottom reached: back to the top, loop
         countdown(0); glide(s.y, function(){ if (mode === 'auto') wait(s.d); });
       }, ms);
     }
@@ -521,7 +521,7 @@
       bAuto.setAttribute('aria-pressed', m === 'auto' ? 'true' : 'false'); bStop.setAttribute('aria-pressed', m === 'stop' ? 'true' : 'false');
       halt();
       if (m === 'stop') { if (why) toast(lang === 'en' ? 'Stopped. Tap Auto to continue' : '멈췄습니다. 자동 보기로 이어서 보세요'); return; }
-      if (ended || !nextStop()) { ended = false; bar.classList.remove('ended'); glide(0, function(){ if (mode === 'auto') wait(DW); }); }
+      if (ended || !nextStop()) { ended = false; bar.classList.remove('ended'); glide(0, function(){ if (mode === 'auto') wait(FIRST); }); }
       else wait(800);
     }
     bAuto.addEventListener('click', function(){ if (mode !== 'auto' || ended) setMode('auto'); });
@@ -538,7 +538,7 @@
     });
     body.classList.add('opened'); watch();
     setMode(mode);
-    if (mode === 'auto') wait(DW);                  // first pause: the greeting and the pass
+    if (mode === 'auto') wait(FIRST);               // first pause: the greeting and the pass
   })();
 
   $('#againBtn').addEventListener('click', function(){

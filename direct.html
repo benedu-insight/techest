@@ -474,6 +474,7 @@
 
   // ---- direct: no envelope. Opens on the pass, then glides down section by section,
   //      pausing long enough to read each one. STOP (or swiping) hands control back. ----
+  guest = ''; company = '';                         // direct link goes to unnamed guests: always "소중한 고객님", no company line
   (function(){
     var bar = $('#autoBar'), bAuto = $('#autoBtn'), bStop = $('#stopBtn'), fill = $('#autoFill');
     // auto even with reduced motion: Android battery saver sets that flag too
